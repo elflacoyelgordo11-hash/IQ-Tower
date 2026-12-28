@@ -1,0 +1,57 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local TargetPosition = Vector3.new(117.0119857788086, 474.12127685546875, 48.912071228027344)
+local WaitTime = 0.14 -- how long to stay there before teleporting back
+
+local Character = LocalPlayer.Character
+local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+
+if not Root then
+    warn("No character or HumanoidRootPart")
+    return
+end
+
+local originalCFrame = Root.CFrame
+
+-- Teleport to the target position
+Root.CFrame = CFrame.new(TargetPosition)
+print("Teleported to target")
+
+task.wait(WaitTime)
+
+-- Teleport back to where you were
+Root.CFrame = originalCFrame
+print("Teleported back")
+
+local DetectionRange = math.huge
+local CheckInterval = 0.1
+
+while task.wait(CheckInterval) do
+    local Character = LocalPlayer.Character
+    local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+    local Tool = Character and Character:FindFirstChild("RewardToolWin3")
+
+    if Root and Tool then
+        for _, Player in ipairs(Players:GetPlayers()) do
+            if Player ~= LocalPlayer then
+                local Target = Player.Character
+                local TargetRoot = Target and Target:FindFirstChild("HumanoidRootPart")
+
+                if TargetRoot then
+                    local Distance = (Root.Position - TargetRoot.Position).Magnitude
+
+                    if Distance <= DetectionRange then
+                        local args = {
+                            [1] = "slash",
+                            [2] = Target,
+                            [3] = TargetRoot.Position
+                        }
+                        Tool.Event:FireServer(unpack(args))
+                        print("Slashed:", Player.Name)
+                    end
+                end
+            end
+        end
+    end
+end
